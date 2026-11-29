@@ -7,4 +7,9 @@ options(repos = c(CRAN = "https://cloud.r-project.org"))
 if (!requireNamespace("renv", quietly = TRUE)) {
   install.packages("renv", lib = lib)
 }
-renv::restore(project = root, library = lib, lockfile = "renv.lock", prompt = FALSE)
+renv::restore(
+  project = root,
+  library = lib,
+  lockfile = "renv.lock",
+  prompt = FALSE
+)

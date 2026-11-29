@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Regenerate the study's three datasets from the recorded parameters."""
+
 from simulation import experiment_driver, save_trials
 
 

@@ -1,4 +1,5 @@
 """Shared deterministic simulation used by the notebook and command-line build."""
+
 import csv
 import hashlib
 from pathlib import Path
@@ -6,7 +7,6 @@ from pathlib import Path
 import numpy as np
 
 U64_MAX = 2**64 - 1
-
 
 
 def integer_in_range(value: int, name: str, low: int, high: int | None = None) -> int:
@@ -101,9 +101,13 @@ def collision_search(trial_id: int, bits: int, *, trace: bool = False) -> int:
 
         if previous is not None:  # We have seen this prefix before (a collision)
             return counter
-        first_seen_at[prefix] = counter # Else record the first occurrence of this prefix (a survival)
+        first_seen_at[prefix] = (
+            counter  # Else record the first occurrence of this prefix (a survival)
+        )
 
-    raise OverflowError("Exhausted the 64-bit counter before finding a repeat.")  # violates experimental assumption (T <= 2^bits)
+    raise OverflowError(
+        "Exhausted the 64-bit counter before finding a repeat."
+    )  # violates experimental assumption (T <= 2^bits)
 
 
 def experiment_driver(trials: int, bits: int, master_seed: int) -> list[dict]:
