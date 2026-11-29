@@ -20,7 +20,7 @@ data:
 
 figures: data
 	$(RUN_R) scripts/descriptive-analysis.R
-	$(RUN_R) scripts/compare-bits.R
+	EXPORT_COMPARISON=1 $(RUN_R) scripts/compare-bits.R
 
 papers: figures
 	mkdir -p build/tex/part2 build/tex/part3
