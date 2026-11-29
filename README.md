@@ -65,3 +65,6 @@ See
 
 The regression checks compare generated trial CSVs byte for byte against the
 recorded SHA-256 checksums. 
+
+## Extra 
+Check out [this website](https://sha256algorithm.com/) (or [repo](https://github.com/dmarman/sha256algorithm)) for an interactive visualization of the SHA256 algorithm.
