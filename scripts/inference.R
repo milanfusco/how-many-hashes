@@ -1,4 +1,5 @@
 library(nortest)
+library(car)
 
 # import trial data
 paths <- file.path(
@@ -53,3 +54,15 @@ shapiro.test(b8)
 nortest::lillie.test(b16)
 nortest::lillie.test(b12)
 nortest::lillie.test(b8)
+
+# perform an ANOVA to test for differences in T across bits
+aov_fit <- aov(T ~ bits, data = trials)
+summary(aov_fit)
+
+# perform Levene's test for homogeneity of variances across bits
+levene_result <- leveneTest(T ~ bits, data = trials, center = mean)
+levene_result
+
+# perform Welch's ANOVA to test for differences in T across bits without assuming equal variances
+welch_result <- oneway.test(T ~ bits, data = trials, var.equal = FALSE)
+welch_result
