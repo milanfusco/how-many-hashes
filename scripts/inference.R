@@ -1,3 +1,5 @@
+library(nortest)
+
 # import trial data
 paths <- file.path(
   "build/data",
@@ -41,3 +43,13 @@ tt8 <- t.test(b8, mu = mu0_8)
 tt16
 tt12
 tt8
+
+# perform Shapiro-Wilk normality tests for each bits value (8, 12, 16)
+shapiro.test(b16)
+shapiro.test(b12)
+shapiro.test(b8)
+
+# perform Lilliefors normality tests for each bits value (8, 12, 16) (Kolmogorov-Smirnov test with Lilliefors correction)
+nortest::lillie.test(b16)
+nortest::lillie.test(b12)
+nortest::lillie.test(b8)
