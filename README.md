@@ -28,7 +28,8 @@ From the repository root:
 ```sh
 make setup    # install Python and restore R packages; requires internet
 make check    # exact data reproduction and PDF/PNG graphics regression checks
-make papers   # regenerate data, tables, figures, and both papers
+make inference # regenerate trial data and print inferential statistics
+make papers   # regenerate data, run analyses, and compile the documents
 ```
 
 The resulting papers are `build/tex/part2/part2.pdf` and

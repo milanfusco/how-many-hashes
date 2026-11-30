@@ -3,7 +3,7 @@ RSCRIPT ?= Rscript
 LATEXMK ?= latexmk
 RUN_R = $(RSCRIPT) --vanilla scripts/run-r.R
 
-.PHONY: all setup setup-python setup-r data figures papers check
+.PHONY: all setup setup-python setup-r data figures inference papers check
 
 all: papers
 
@@ -22,7 +22,10 @@ figures: data
 	$(RUN_R) scripts/descriptive-analysis.R
 	EXPORT_COMPARISON=1 $(RUN_R) scripts/compare-bits.R
 
-papers: figures
+inference: data
+	$(RUN_R) scripts/inference.R
+
+papers: figures inference
 	mkdir -p build/tex/part2 build/tex/part3
 	cd tex/part2 && $(LATEXMK) -pdf -interaction=nonstopmode -halt-on-error -outdir=../../build/tex/part2 part2.tex
 	cd tex/part3 && $(LATEXMK) -pdf -interaction=nonstopmode -halt-on-error -outdir=../../build/tex/part3 part3.tex

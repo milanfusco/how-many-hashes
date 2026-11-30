@@ -42,31 +42,31 @@ tt12 <- t.test(b12, mu = mu0_12)
 tt8 <- t.test(b8, mu = mu0_8)
 
 # all 3 fail to reject the null model-mean hypothesis at alpha = 0.05
-tt16
-tt12
-tt8
+print(tt16)
+print(tt12)
+print(tt8)
 
 # perform Shapiro-Wilk normality tests for each bits value (8, 12, 16)
-shapiro.test(b16)
-shapiro.test(b12)
-shapiro.test(b8)
+print(shapiro.test(b16))
+print(shapiro.test(b12))
+print(shapiro.test(b8))
 
 # perform Lilliefors normality tests for each bits value (8, 12, 16) (Kolmogorov-Smirnov test with Lilliefors correction)
-nortest::lillie.test(b16)
-nortest::lillie.test(b12)
-nortest::lillie.test(b8)
+print(nortest::lillie.test(b16))
+print(nortest::lillie.test(b12))
+print(nortest::lillie.test(b8))
 
 # perform an ANOVA to test for differences in T across bits
 aov_fit <- aov(T ~ bits, data = trials)
-summary(aov_fit)
+print(summary(aov_fit))
 
 # perform Levene's test for homogeneity of variances across bits
 levene_result <- leveneTest(T ~ bits, data = trials, center = mean)
-levene_result
+print(levene_result)
 
 # perform Welch's ANOVA to test for differences in T across bits without assuming equal variances
 welch_result <- oneway.test(T ~ bits, data = trials, var.equal = FALSE)
-welch_result
+print(welch_result)
 
 
 # perform Tukey's HSD post-hoc test to identify which pairs of bits values have significant differences in T
@@ -75,18 +75,18 @@ tukey_mat <- TukeyHSD(aov_fit, "bits")$bits
 tukey_p <- sapply(pairs, function(p) {
   tukey_mat[paste0(p[2], "-", p[1]), "p adj"]
 })
-tukey_mat
-tukey_p
+print(tukey_mat)
+print(tukey_p)
 
 # perform Games-Howell post-hoc test to identify which pairs of bits values have significant differences in T without assuming equal variances
 ght <- rstatix::games_howell_test(data = trials, T ~ bits, detailed = TRUE)
-ght
+print(ght)
 
 # confirm the central inferential results
-data.frame(
+print(data.frame(
   bits = c(8, 12, 16),
   mu0 = c(mu0_8, mu0_12, mu0_16),
   observed = c(mean(b8), mean(b12), mean(b16)),
   t = c(unname(tt8$statistic), unname(tt12$statistic), unname(tt16$statistic)),
   p = c(tt8$p.value, tt12$p.value, tt16$p.value)
-)
+))
