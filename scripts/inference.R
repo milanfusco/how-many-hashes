@@ -1,5 +1,6 @@
 library(nortest)
 library(car)
+library(rstatix)
 
 # import trial data
 paths <- file.path(
@@ -66,3 +67,17 @@ levene_result
 # perform Welch's ANOVA to test for differences in T across bits without assuming equal variances
 welch_result <- oneway.test(T ~ bits, data = trials, var.equal = FALSE)
 welch_result
+
+
+# perform Tukey's HSD post-hoc test to identify which pairs of bits values have significant differences in T
+pairs <- list(c("8", "12"), c("8", "16"), c("12", "16"))
+tukey_mat <- TukeyHSD(aov_fit, "bits")$bits
+tukey_p <- sapply(pairs, function(p) {
+  tukey_mat[paste0(p[2], "-", p[1]), "p adj"]
+})
+tukey_mat
+tukey_p
+
+# perform Games-Howell post-hoc test to identify which pairs of bits values have significant differences in T without assuming equal variances
+ght <- rstatix::games_howell_test(data = trials, T ~ bits, detailed = TRUE)
+ght
