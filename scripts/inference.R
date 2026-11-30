@@ -81,3 +81,12 @@ tukey_p
 # perform Games-Howell post-hoc test to identify which pairs of bits values have significant differences in T without assuming equal variances
 ght <- rstatix::games_howell_test(data = trials, T ~ bits, detailed = TRUE)
 ght
+
+# confirm the central inferential results
+data.frame(
+  bits = c(8, 12, 16),
+  mu0 = c(mu0_8, mu0_12, mu0_16),
+  observed = c(mean(b8), mean(b12), mean(b16)),
+  t = c(unname(tt8$statistic), unname(tt12$statistic), unname(tt16$statistic)),
+  p = c(tt8$p.value, tt12$p.value, tt16$p.value)
+)
