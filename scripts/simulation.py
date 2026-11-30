@@ -23,10 +23,10 @@ def integer_in_range(value: int, name: str, low: int, high: int | None = None) -
         int: The validated integer value.
     """
     if isinstance(value, (bool, np.bool_)) or not isinstance(value, int):
-        raise TypeError(f"{name} must be an integer")
+        raise TypeError(f"{name} must be an integer")  # boolean is a subclass of int (0,1), so we explicitly check for it
 
     if value < low or (high is not None and value > high):
-        raise ValueError(f"{name} must be in the range [{low}, {high}]")
+        raise ValueError(f"{name} must be in the range [{low}, {high}]")  # value is outside the specified range
 
     return value
 
