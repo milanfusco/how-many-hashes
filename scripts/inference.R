@@ -16,3 +16,28 @@ trials <- do.call(
 
 # factorize bits column to ensure correct ordering in plots and analyses (8, 12, 16)
 trials$bits <- factor(trials$bits, levels = c(8L, 12L, 16L))
+
+# Calculate M values for each bits value (8, 12, 16)
+M16 <- 2^16
+M12 <- 2^12
+M8 <- 2^8
+
+# calculate parameter mu0 for each bits value (8, 12, 16) using the formula mu0 = sum(c(1, cumprod(1 - (0:(M - 1)) / M))) where M = 2^bits
+mu0_16 <- sum(c(1, cumprod(1 - (0:(M16 - 1)) / M16)))
+mu0_12 <- sum(c(1, cumprod(1 - (0:(M12 - 1)) / M12)))
+mu0_8 <- sum(c(1, cumprod(1 - (0:(M8 - 1)) / M8)))
+
+# collect T values for each bits value (8, 12, 16) for t-tests
+b16 <- trials$T[trials$bits == "16"]
+b12 <- trials$T[trials$bits == "12"]
+b8 <- trials$T[trials$bits == "8"]
+
+# perform one-sample t-tests for each bits value (8, 12, 16) against their respective mu0 values
+tt16 <- t.test(b16, mu = mu0_16)
+tt12 <- t.test(b12, mu = mu0_12)
+tt8 <- t.test(b8, mu = mu0_8)
+
+# all 3 fail to reject the null model-mean hypothesis at alpha = 0.05
+tt16
+tt12
+tt8
