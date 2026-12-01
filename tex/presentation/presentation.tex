@@ -5,13 +5,17 @@
 \setbeamertemplate{navigation symbols}{}
 \setbeamertemplate{blocks}[rounded][shadow=false]
 
+\newcommand{\backupplot}[2]{\begin{frame}[noframenumbering]{#1}
+\centering\includegraphics[width=\linewidth,height=.81\textheight,keepaspectratio]{#2}
+\end{frame}}
+
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{microtype}
-
+\usepackage{pgfpages}
 \graphicspath{{../../build/figures/}}
 
 \title[Birthday Paradox in Truncated SHA-256]{The Birthday Paradox in Truncated SHA-256}
@@ -20,14 +24,196 @@
 \institute[YSU]{STAT 3743: Probability \& Statistics \\ Youngstown State University}
 \date{December 1, 2026}
 
-\newcommand{\E}{\mathbb{E}}
 
 \begin{document}
-
-% ---------- title ----------
 \begin{frame}
-  \titlepage
+\titlepage
+\end{frame}
+
+\begin{frame}{How many people before two share a birthday?}
+\begin{columns}[T,onlytextwidth]
+\column{.47\textwidth}
+\begin{block}{Birthdays}
+With \textbf{23 people} and 365 possible birthdays, the chance of a shared birthday is \alert{50.73\%}. Any of the 253 pairs can match.
+\end{block}
+\column{.49\textwidth}
+\begin{block}{Hash prefixes}
+SHA-256 gives each message a fixed 256-bit fingerprint. Keep its first 16 bits and there are 65,536 labels. By \textbf{302 draws}, the chance of a repeat is \alert{50.07\%} under the model.
+\end{block}
+\end{columns}
+\medskip
+For independent, uniform draws from $M$ labels, the chance of a repeat by draw $k$ is
+\[
+ P(T\le k)=1-\prod_{i=1}^{k-1}\left(1-\frac{i}{M}\right),\qquad 1\le k\le M+1.
+\]
+\end{frame}
+
+\begin{frame}{What is a hash function?}
+
+
+\begin{align*}
+m &= \text{"YSU"} \\
+h(m) &= \texttt{8a1671c69e28c95185719424185aa2b7ddf9db647ca462f2d77b601005ecd96a}
+\end{align*}
+
+A hash function $h$ maps an input of arbitrary length to a fixed-size output. It creates a \emph{digest} or ``fingerprint'' of the input. 
+\begin{itemize}
+  \item \textbf{Deterministic:} same input $\Rightarrow$ same digest, every time.
+  \item \textbf{One-way:} given a digest, recovering the input is infeasible.
+  \item \textbf{Avalanche:} flipping one input bit should change each output bit with probability $1/2$.
+  \item \textbf{Fixed-size:} SHA-256 always returns 256 bits, whether the input is one byte or one gigabyte.
+\end{itemize}
+
+\vspace{0.4em}
+Used for passwords, file integrity, digital signatures, and blockchains (e.g. Cryptocurrency). The property that matters for this talk is the last one: distinct inputs can share an output. That is a \emph{collision}.
+\end{frame}
+
+\begin{frame}[noframenumbering]{Why collisions matter for signatures}
+A one-byte message and a one-gigabyte file both have 256-bit SHA-256 digests. The same input always gives the same digest. A collision occurs when distinct inputs produce the same digest.
+
+\begin{block}{Yuval's attack [1]}
+An attacker prepares two versions of a message:
+\[
+\small
+\begin{aligned}
+x_1 &= \texttt{Transfer \$5 from Penny to Pete} \quad (\text{benign}) \\
+x_2 &= \texttt{Transfer \$50{,}000 from Penny to Pete} \quad (\text{malicious})
+\end{aligned}
+\]
+The attacker then tweaks invisible characters (whitespace, encoding, trailing bytes) until $h(x_1) = h(x_2)$. Then $x_1$ is signed, and $x_2$ is swapped in afterward.
+\end{block}
+Yuval's example motivates collision resistance in signatures. Our measured matches involve only the first 8, 12 or 16 bits.
 \end{frame}
 
 
+\begin{frame}{How one collision search becomes one observation}
+Python generated \alert{2,700 observations}: 900 searches at each of 8, 12 and 16 bits. Each search hashed distinct messages until a prefix repeated.
+\medskip
+
+\centering
+\begin{tabular}{@{}lll@{}}\toprule
+Variable & What it records & Measurement scale \\\midrule
+$T$ & Draw of first repeat, inclusive & Discrete quantitative, ratio\\
+$b$ & Number of retained bits & Discrete ratio, factor in ANOVA\\
+Trial number & Collection order within width & Ordered index\\
+Trial ID & Label used in message encoding & Nominal identifier\\\bottomrule
+\end{tabular}
+\medskip
+
+\raggedright
+Encoding the trial ID and counter guarantees distinct inputs within each search. Independent, uniform prefixes are a modeling assumption.
+\end{frame}
+
+\begin{frame}{Longer prefixes give longer, more variable waits}
+\centering
+\includegraphics[width=\linewidth,height=.49\textheight,keepaspectratio]{grouped-histograms.pdf}
+
+\smallskip
+\small
+\begin{tabular}{@{}rrrrrr@{}}\toprule
+Bits & Labels $M$ & Mean $T$ & SD & Median & $\bar T/\sqrt M$\\\midrule
+8 & 256 & 20.48 & 9.82 & 19 & 1.280\\
+12 & 4,096 & 82.26 & 41.87 & 79 & 1.285\\
+16 & 65,536 & 315.81 & 171.38 & 294 & 1.234\\\bottomrule
+\end{tabular}
+\end{frame}
+
+\begin{frame}{Does the 16-bit population mean differ from the model?}
+The exact birthday-model mean is $\mu_0\approx321.5155$ hashes.
+\[
+ H_0:\ \mu_{16}=\mu_0 \qquad\qquad H_1:\ \mu_{16}\ne\mu_0
+\]
+\begin{block}{Two-sided one-sample $t$-test, 900 trials}
+Observed mean \textbf{315.81} hashes \hfill 95\% CI for $\mu_{16}$: \textbf{[304.60, 327.03]}\\[.5em]
+$t(899)=-0.998$ \hfill $p=0.319$ \hfill Cohen's $d=-0.033$
+\end{block}
+\medskip
+At $\alpha=.05$, we fail to reject $H_0$. The data give insufficient evidence that the population mean differs from the model prediction.
+\end{frame}
+
+\begin{frame}{Do population mean waiting times differ across widths?}
+$H_0:\ \mu_8=\mu_{12}=\mu_{16}$ \hfill $H_1:$ at least one population mean differs.
+\medskip
+\begin{columns}[c,onlytextwidth]
+\column{.42\textwidth}
+\textit{Unequal-variance tests suggested by ChatGPT-6.2 Astra  and confirmed by SPSS and R Documentation.}\\[.6em]
+\textbf{Equality of Variance check}\\
+Levene $F(2,2697)=1137.47$\\[.6em]
+\textbf{Overall comparison}\\
+Welch $F(2,1264.71)=2230.71$\\[.6em]
+\textbf{Pairwise comparisons}\\
+Games--Howell: all three pairs.\\
+All tests above give $p<.001$.
+\column{.56\textwidth}
+\includegraphics[width=\linewidth]{means-vs-bits.pdf}
+\end{columns}
+\medskip
+Reject $H_0$. The pairwise results support $\mu_8<\mu_{12}<\mu_{16}$.
+\end{frame}
+
+\backupplot{Medians, spreads and long waits by width}{grouped-boxplots.pdf}
+
+\begin{frame}{Four more bits meant roughly four times the wait}
+For large $M=2^b$, the birthday model predicts
+\[
+\boxed{E[T]\approx\sqrt{\pi/2}\,2^{b/2}.}
+\]
+Four extra bits multiply $M$ by 16 and $\sqrt M$ by 4. The observed means rose from 20.48 to 82.26 to 315.81 hashes.
+
+\medskip
+\textbf{Scope.} One hash function, one encoding and one seed, at three short prefix widths. These data are consistent with square-root scaling.\\[.6em]
+\textbf{Next step.} Repeat across seeds and additional widths to estimate the slope of $\log_2\bar T$ against $b$.
+\end{frame}
+
+\appendix
+\setbeamertemplate{footline}{}
+\begin{frame}[noframenumbering]{Questions}
+\begin{center}
+\Large \textbf{Questions?}
+\end{center}
+
+\vspace{1em}
+\footnotesize
+\begin{thebibliography}{9}
+\bibitem{paar2024} C. Paar, J. Pelzl, T.~G\"uneysu, \emph{Understanding Cryptography}, 2nd ed., Springer, 2024, \S11.2.3.
+\bibitem{fips1804} NIST, \emph{Secure Hash Standard}, FIPS PUB 180-4, 2015.
+\end{thebibliography}
+\end{frame}
+
+
+
+\begin{frame}[noframenumbering]{Why the birthday model predicts these means}
+After $i$ distinct labels, the next draw avoids them with probability $1-i/M$.
+For $0\le k\le M$, multiplying those probabilities gives
+\[
+ S(k)=P(T>k)=\prod_{i=0}^{k-1}(1-i/M),\qquad S(0)=1.
+\]
+Summing the chances of still waiting after each draw gives
+\[
+ E[T]=\sum_{k=0}^{M} S(k).
+\]
+\centering
+\begin{tabular}{lrrr}\toprule
+Retained bits & 8 & 12 & 16\\
+Model mean (rounded) & 20.7261 & 80.8804 & 321.5155\\\bottomrule
+\end{tabular}
+\end{frame}
+
+\begin{frame}[noframenumbering]{Additional inference results}
+Classical ANOVA: $F(2,2697)=2098.37$, $p<.001$. Welch's test is primary because group variances differ.
+\medskip
+
+\centering
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Widths & Mean difference & SE of difference & Games--Howell $p$ & Tukey $p$\\\midrule
+8 minus 12 & $-61.78$ & 1.434 & $<.001$ & $<.001$\\
+8 minus 16 & $-295.34$ & 5.722 & $<.001$ & $<.001$\\
+12 minus 16 & $-233.56$ & 5.881 & $<.001$ & $<.001$\\\bottomrule
+\end{tabular}
+
+\medskip
+\raggedright
+The Bonferroni-adjusted comparisons also give $p<.001$ for all three pairs.
+Full output: \texttt{make inference} (R) and \texttt{archive/spss/exports/} (SPSS).
+\end{frame}
 \end{document}
