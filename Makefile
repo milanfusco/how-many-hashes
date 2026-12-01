@@ -3,7 +3,7 @@ RSCRIPT ?= Rscript
 LATEXMK ?= latexmk
 RUN_R = $(RSCRIPT) --vanilla scripts/run-r.R
 
-.PHONY: all setup setup-python setup-r data figures inference papers check
+.PHONY: all setup setup-python setup-r data figures inference papers check presentation
 
 all: papers
 
@@ -33,3 +33,6 @@ papers: figures inference
 check: data
 	$(PYTHON) -m unittest discover -s tests -v
 	$(RUN_R) tests/graphics-device.R
+
+presentation: figures
+	cd tex/presentation && $(LATEXMK) -pdf -interaction=nonstopmode -halt-on-error -outdir=../../build/tex/presentation presentation.tex
