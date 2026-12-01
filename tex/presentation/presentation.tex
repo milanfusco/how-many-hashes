@@ -5,7 +5,7 @@
 \setbeamertemplate{navigation symbols}{}
 \setbeamertemplate{blocks}[rounded][shadow=false]
 
-\newcommand{\backupplot}[2]{\begin{frame}[noframenumbering]{#1}
+\newcommand{\backupplot}[2]{\begin{frame}{#1}
 \centering\includegraphics[width=\linewidth,height=.81\textheight,keepaspectratio]{#2}
 \end{frame}}
 
@@ -104,20 +104,6 @@ Trial ID & Label used in message encoding & Nominal identifier\\\bottomrule
 Encoding the trial ID and counter guarantees distinct inputs within each search. Independent, uniform prefixes are a modeling assumption.
 \end{frame}
 
-\begin{frame}{Longer prefixes give longer, more variable waits}
-\centering
-\includegraphics[width=\linewidth,height=.49\textheight,keepaspectratio]{grouped-histograms.pdf}
-
-\smallskip
-\small
-\begin{tabular}{@{}rrrrrr@{}}\toprule
-Bits & Labels $M$ & Mean $T$ & SD & Median & $\bar T/\sqrt M$\\\midrule
-8 & 256 & 20.48 & 9.82 & 19 & 1.280\\
-12 & 4,096 & 82.26 & 41.87 & 79 & 1.285\\
-16 & 65,536 & 315.81 & 171.38 & 294 & 1.234\\\bottomrule
-\end{tabular}
-\end{frame}
-
 \begin{frame}{Does the 16-bit population mean differ from the model?}
 The exact birthday-model mean is $\mu_0\approx321.5155$ hashes.
 \[
@@ -151,7 +137,22 @@ All tests above give $p<.001$.
 Reject $H_0$. The pairwise results support $\mu_8<\mu_{12}<\mu_{16}$.
 \end{frame}
 
+\begin{frame}{Longer prefixes give longer, more variable waits}
+\centering
+\includegraphics[width=\linewidth,height=.49\textheight,keepaspectratio]{grouped-histograms.pdf}
+
+\smallskip
+\small
+\begin{tabular}{@{}rrrrrr@{}}\toprule
+Bits & Labels $M$ & Mean $T$ & SD & Median & $\bar T/\sqrt M$\\\midrule
+8 & 256 & 20.48 & 9.82 & 19 & 1.280\\
+12 & 4,096 & 82.26 & 41.87 & 79 & 1.285\\
+16 & 65,536 & 315.81 & 171.38 & 294 & 1.234\\\bottomrule
+\end{tabular}
+\end{frame}
+
 \backupplot{Medians, spreads and long waits by width}{grouped-boxplots.pdf}
+\backupplot{Overlayed empirical CDFs}{overlay-ecdf.pdf}
 
 \begin{frame}{Four more bits meant roughly four times the wait}
 For large $M=2^b$, the birthday model predicts
@@ -171,6 +172,9 @@ Four extra bits multiply $M$ by 16 and $\sqrt M$ by 4. The observed means rose f
 \begin{center}
 \Large \textbf{Questions?}
 \end{center}
+\begin{center}
+GitHub: \url{https://github.com/milanfusco/how-many-hashes}
+\end{center}
 
 \vspace{1em}
 \footnotesize
@@ -180,24 +184,6 @@ Four extra bits multiply $M$ by 16 and $\sqrt M$ by 4. The observed means rose f
 \end{thebibliography}
 \end{frame}
 
-
-
-\begin{frame}[noframenumbering]{Why the birthday model predicts these means}
-After $i$ distinct labels, the next draw avoids them with probability $1-i/M$.
-For $0\le k\le M$, multiplying those probabilities gives
-\[
- S(k)=P(T>k)=\prod_{i=0}^{k-1}(1-i/M),\qquad S(0)=1.
-\]
-Summing the chances of still waiting after each draw gives
-\[
- E[T]=\sum_{k=0}^{M} S(k).
-\]
-\centering
-\begin{tabular}{lrrr}\toprule
-Retained bits & 8 & 12 & 16\\
-Model mean (rounded) & 20.7261 & 80.8804 & 321.5155\\\bottomrule
-\end{tabular}
-\end{frame}
 
 \begin{frame}[noframenumbering]{Additional inference results}
 Classical ANOVA: $F(2,2697)=2098.37$, $p<.001$. Welch's test is primary because group variances differ.
